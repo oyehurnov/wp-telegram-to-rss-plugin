@@ -45,7 +45,7 @@ class Telegram_RSS_Admin
 			// Actually, simpler to just add an option update action.
 			add_action( 'update_option_telegram_rss_feed_slug', function() {
 				$feed = new Telegram_RSS_Feed();
-				$feed->add_feed_rule();
+				$feed->register_feed();
 				flush_rewrite_rules();
 			});
 		}

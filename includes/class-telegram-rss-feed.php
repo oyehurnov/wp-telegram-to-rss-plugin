@@ -5,34 +5,17 @@ class Telegram_RSS_Feed
 
     public function init()
     {
-        add_action('init', array($this, 'add_feed_rule'));
-        add_filter('query_vars', array($this, 'add_query_var'));
-        add_action('template_redirect', array($this, 'load_feed_template'));
+        add_action('init', array($this, 'register_feed'));
     }
 
-    public function add_feed_rule()
+    public function register_feed()
     {
         $slug = get_option('telegram_rss_feed_slug', 'telegram-feed');
-        add_rewrite_rule(
-            '^' . preg_quote($slug, '/') . '/?$',
-            'index.php?telegram_rss_feed=1',
-            'top'
-        );
+        add_feed($slug, array($this, 'generate_feed'));
     }
 
-    public function add_query_var($vars)
-    {
-        $vars[] = 'telegram_rss_feed';
-        return $vars;
-    }
-
-    public function load_feed_template()
-    {
-        if (get_query_var('telegram_rss_feed')) {
-            $this->generate_feed();
-            exit;
-        }
-    }
+    // add_feed_rule, add_query_var, load_feed_template are no longer needed
+    // as add_feed handles the rewrite rules and template loading.
 
     public function generate_feed()
     {
@@ -58,8 +41,7 @@ class Telegram_RSS_Feed
 
             <channel>
                 <title><?php echo get_bloginfo_rss('name'); ?> - Telegram Feed</title>
-                <atom:link
-                    href="<?php echo esc_url(home_url('/' . get_option('telegram_rss_feed_slug', 'telegram-feed'))); ?>"
+                <atom:link href="<?php echo esc_url(home_url('/' . get_option('telegram_rss_feed_slug', 'telegram-feed'))); ?>"
                     rel="self" type="application/rss+xml" />
                 <link><?php bloginfo_rss('url'); ?></link>
                 <description><?php bloginfo_rss('description'); ?></description>

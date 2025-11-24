@@ -31,7 +31,7 @@ class Telegram_RSS_Plugin
 	public function activate()
 	{
 		$feed = new Telegram_RSS_Feed();
-		$feed->add_feed_rule();
+		$feed->register_feed();
 		flush_rewrite_rules();
 	}
 
