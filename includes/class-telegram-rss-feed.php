@@ -118,7 +118,8 @@ class Telegram_RSS_Feed
             if ($content_node->length > 0) {
                 // saveHTML might still produce entities, so we decode them to get raw UTF-8
                 $html_content = $dom->saveHTML($content_node->item(0));
-                $item['content'] = html_entity_decode($html_content, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                // Use ENT_HTML5 to decode HTML entities like &hellip;
+                $item['content'] = html_entity_decode($html_content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             } else {
                 $item['content'] = '';
             }
