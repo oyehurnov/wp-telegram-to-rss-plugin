@@ -28,13 +28,29 @@ class Telegram_RSS_Admin
             'default' => array(),
         ));
 
-        register_setting('telegram_rss_group', 'telegram_rss_feed_slug', array(
-            'type' => 'string',
-            'sanitize_callback' => 'sanitize_title',
-            'default' => 'telegram-feed',
-        ));
-    }
+        		register_setting( 'telegram_rss_group', 'telegram_rss_feed_slug', array(
+			'type' => 'string',
+			'sanitize_callback' => array( $this, 'sanitize_slug' ),
+			'default' => 'telegram-feed',
+		) );
+	}
 
+	public function sanitize_slug( $input ) {
+		$new_slug = sanitize_title( $input );
+		$old_slug = get_option( 'telegram_rss_feed_slug' );
+
+		if ( $new_slug !== $old_slug ) {
+			// We need to flush rules, but we can't do it here directly because 
+			// the option hasn't been updated yet. We'll schedule it or use a transient.
+			// Actually, simpler to just add an option update action.
+			add_action( 'update_option_telegram_rss_feed_slug', function() {
+				$feed = new Telegram_RSS_Feed();
+				$feed->add_feed_rule();
+				flush_rewrite_rules();
+			});
+		}
+		return $new_slug;
+	}
     public function sanitize_channels($input)
     {
         if (!is_array($input)) {
