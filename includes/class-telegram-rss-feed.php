@@ -96,7 +96,8 @@ class Telegram_RSS_Feed
         }
 
         $dom = new DOMDocument();
-        @$dom->loadHTML($body);
+        // Force UTF-8 encoding
+        @$dom->loadHTML('<?xml encoding="utf-8" ?>' . $body);
         $xpath = new DOMXPath($dom);
 
         $posts = array();
@@ -114,7 +115,13 @@ class Telegram_RSS_Feed
 
             // Content
             $content_node = $xpath->query(".//div[contains(@class, 'tgme_widget_message_text')]", $node);
-            $item['content'] = $content_node->length > 0 ? $dom->saveHTML($content_node->item(0)) : '';
+            if ($content_node->length > 0) {
+                // saveHTML might still produce entities, so we decode them to get raw UTF-8
+                $html_content = $dom->saveHTML($content_node->item(0));
+                $item['content'] = html_entity_decode($html_content, ENT_QUOTES | ENT_XML1, 'UTF-8');
+            } else {
+                $item['content'] = '';
+            }
 
             // Image
             $image_node = $xpath->query(".//a[contains(@class, 'tgme_widget_message_photo_wrap')]", $node);
