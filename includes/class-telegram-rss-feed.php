@@ -31,6 +31,11 @@ class Telegram_RSS_Feed
             return $b['timestamp'] - $a['timestamp'];
         });
 
+        // Clean buffer to remove any accidental whitespace
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+
         header('Content-Type: application/rss+xml; charset=' . get_option('blog_charset'), true);
         echo '<?xml version="1.0" encoding="' . get_option('blog_charset') . '"?' . '>';
         ?>
@@ -52,15 +57,18 @@ class Telegram_RSS_Feed
                 <sy:updateFrequency>1</sy:updateFrequency>
                 <generator>https://wordpress.org/?v=<?php bloginfo_rss('version'); ?></generator>
 
-                <?php foreach ($items as $item): ?>
+                <?php foreach ($items as $item):
+                    $content = $item['content'];
+                    $content = str_replace(']]>', ']]&gt;', $content);
+                    ?>
                     <item>
-                        <title><?php echo esc_html(wp_trim_words($item['content'], 10)); ?></title>
+                        <title><?php echo esc_html(wp_trim_words(strip_tags($content), 10)); ?></title>
                         <link><?php echo esc_url($item['link']); ?></link>
                         <pubDate><?php echo date('D, d M Y H:i:s +0000', $item['timestamp']); ?></pubDate>
                         <dc:creator><![CDATA[<?php echo esc_html($item['channel_title']); ?>]]></dc:creator>
                         <guid isPermaLink="false"><?php echo esc_url($item['guid']); ?></guid>
-                        <description><![CDATA[<?php echo $item['content']; ?>]]></description>
-                        <content:encoded><![CDATA[<?php echo $item['content']; ?>]]></content:encoded>
+                        <description><![CDATA[<?php echo $content; ?>]]></description>
+                        <content:encoded><![CDATA[<?php echo $content; ?>]]></content:encoded>
                     </item>
                 <?php endforeach; ?>
             </channel>
