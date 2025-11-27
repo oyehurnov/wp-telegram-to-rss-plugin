@@ -111,7 +111,7 @@ class Telegram_RSS_Feed
 
         foreach ($message_nodes as $node) {
             $item = array();
-            $item['channel_title'] = $channel_title;
+            $item['channel_title'] = str_replace('&hellip;', '&#8230;', $channel_title); //$channel_title;
 
             // Content
             $content_node = $xpath->query(".//div[contains(@class, 'tgme_widget_message_text')]", $node);

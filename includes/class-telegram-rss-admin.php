@@ -6,7 +6,17 @@ class Telegram_RSS_Admin
     public function init()
     {
         add_action('admin_menu', array($this, 'add_admin_menu'));
-        add_action('admin_init', array($this, 'register_settings'));
+        add_action('admin_init', array($this, 'maybe_flush_rewrite_rules'));
+    }
+
+    public function maybe_flush_rewrite_rules()
+    {
+        if (get_transient('telegram_rss_flush_rules')) {
+            $feed = new Telegram_RSS_Feed();
+            $feed->register_feed();
+            flush_rewrite_rules();
+            delete_transient('telegram_rss_flush_rules');
+        }
     }
 
     public function add_admin_menu()
@@ -28,29 +38,23 @@ class Telegram_RSS_Admin
             'default' => array(),
         ));
 
-        		register_setting( 'telegram_rss_group', 'telegram_rss_feed_slug', array(
-			'type' => 'string',
-			'sanitize_callback' => array( $this, 'sanitize_slug' ),
-			'default' => 'telegram-feed',
-		) );
-	}
+        register_setting('telegram_rss_group', 'telegram_rss_feed_slug', array(
+            'type' => 'string',
+            'sanitize_callback' => array($this, 'sanitize_slug'),
+            'default' => 'telegram-feed',
+        ));
+    }
 
-	public function sanitize_slug( $input ) {
-		$new_slug = sanitize_title( $input );
-		$old_slug = get_option( 'telegram_rss_feed_slug' );
+    public function sanitize_slug($input)
+    {
+        $new_slug = sanitize_title($input);
+        $old_slug = get_option('telegram_rss_feed_slug');
 
-		if ( $new_slug !== $old_slug ) {
-			// We need to flush rules, but we can't do it here directly because 
-			// the option hasn't been updated yet. We'll schedule it or use a transient.
-			// Actually, simpler to just add an option update action.
-			add_action( 'update_option_telegram_rss_feed_slug', function() {
-				$feed = new Telegram_RSS_Feed();
-				$feed->register_feed();
-				flush_rewrite_rules();
-			});
-		}
-		return $new_slug;
-	}
+        if ($new_slug !== $old_slug) {
+            set_transient('telegram_rss_flush_rules', true, 60);
+        }
+        return $new_slug;
+    }
     public function sanitize_channels($input)
     {
         if (!is_array($input)) {
@@ -79,7 +83,8 @@ class Telegram_RSS_Admin
                         <td>
                             <input type="text" name="telegram_rss_feed_slug" value="<?php echo esc_attr($slug); ?>" />
                             <p class="description">Your feed will be available at:
-                                <?php echo site_url('/?feed=' . esc_attr($slug)); ?></p>
+                                <?php echo site_url('/?feed=' . esc_attr($slug)); ?>
+                            </p>
                         </td>
                     </tr>
                     <tr valign="top">
