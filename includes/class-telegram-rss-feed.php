@@ -62,7 +62,7 @@ class Telegram_RSS_Feed
                     $content = str_replace(']]>', ']]&gt;', $content);
                     ?>
                     <item>
-                        <title><?php echo esc_html(wp_trim_words(strip_tags($content), 10)); ?></title>
+                        <title><?php echo html_entity_decode(wp_trim_words(strip_tags($content), 10)); ?></title>
                         <link><?php echo esc_url($item['link']); ?></link>
                         <pubDate><?php echo date('D, d M Y H:i:s +0000', $item['timestamp']); ?></pubDate>
                         <dc:creator><![CDATA[<?php echo esc_html($item['channel_title']); ?>]]></dc:creator>
@@ -111,7 +111,7 @@ class Telegram_RSS_Feed
 
         foreach ($message_nodes as $node) {
             $item = array();
-            $item['channel_title'] = str_replace('&hellip;', '&#8230;', $channel_title); //$channel_title;
+            $item['channel_title'] = $channel_title;
 
             // Content
             $content_node = $xpath->query(".//div[contains(@class, 'tgme_widget_message_text')]", $node);
